@@ -8,7 +8,7 @@
 
 #include "engine/component/component_ref.h"
 
-class EntityRef;
+struct EntityRef;
 
 struct ReferenceMapping
 {

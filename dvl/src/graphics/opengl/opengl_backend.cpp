@@ -36,8 +36,7 @@ namespace dvl::internal
         glfwSwapInterval(desc.vsync ? 1 : 0);
 
         Viewport viewport;
-        viewport.width = desc.width;
-        viewport.height = desc.height;
+        glfwGetFramebufferSize(_window, &viewport.width, &viewport.height);
 
         SetViewport(viewport);
         
@@ -87,7 +86,7 @@ namespace dvl::internal
     {
         glClearColor(r, g, b, a);
 
-        glClearDepthf(1.0f);
+        glClearDepth(1.0);
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     }

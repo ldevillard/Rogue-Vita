@@ -4,7 +4,7 @@ PROJECT         := rogue-vita
 PROJECT_TITLE   := Rogue Vita
 PROJECT_TITLEID := VSDK00007
 
-MAKEFLAGS += -j$(shell nproc)
+MAKEFLAGS += -j$(shell getconf _NPROCESSORS_ONLN)
 
 # ----- Build configuration: release (default) or debug -----
 BUILD ?= release
@@ -79,7 +79,15 @@ DESKTOP_CXX := g++
 DESKTOP_CFLAGS   := -Wall -Wextra -Werror $(OPTIMIZATION_FLAGS) $(INCLUDES) -MMD -MP
 DESKTOP_CXXFLAGS := -std=c++17 -Wall -Wextra -Wpedantic -Werror $(OPTIMIZATION_FLAGS) $(INCLUDES) -MMD -MP
 DESKTOP_LDFLAGS  := $(LINK_OPTIMIZATION_FLAGS)
-DESKTOP_LIBS     := -lglfw -lGLEW -lGL -ldl -pthread
+DESKTOP_LIBS     := -lglfw -lGLEW
+
+ifeq ($(shell uname -s),Darwin)
+BREW_PREFIX := $(shell brew --prefix)
+DESKTOP_CXXFLAGS += -I$(BREW_PREFIX)/include -DGL_SILENCE_DEPRECATION
+DESKTOP_LDFLAGS += -L$(BREW_PREFIX)/lib -framework OpenGL
+else
+DESKTOP_LIBS += -lGL -ldl -pthread
+endif
 
 DESKTOP_OBJS := \
 	$(addprefix out-desktop-$(BUILD)/,$(SRC_C:src/%.c=%.o)) \

@@ -43,6 +43,6 @@ VitaSDK, VitaGL, Make, Assimp, GLFW, GLEW, and a C++17 compiler are required.
 
 - Vita: `make run`
 - Vita emulator: `make emul`
-- Desktop (Linux): `make desktop`
+- Desktop (Linux/macOS): `make desktop`
 - Asset cooking: `make cook`
 - Test running: `make test`

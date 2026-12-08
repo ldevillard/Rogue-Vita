@@ -194,7 +194,8 @@ Entity* World::instantiateRecursive(const Entity& source, Entity* parent, Refere
             continue;
         }
 
-        if (typeid(*clone) != typeid(original))
+        const Component& clonedComponent = *clone;
+        if (typeid(clonedComponent) != typeid(original))
         {
             dvl::Log(dvl::LogLevel::Error, "Instantiate: CreateEmpty returned a different component type");
             continue;
