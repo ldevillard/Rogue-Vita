@@ -1,6 +1,7 @@
 #include "dvl/math/mat.h"
 
 #include <cmath>
+#include <limits>
 
 #include "dvl/math/transform.h"
 
@@ -148,7 +149,9 @@ namespace dvl
 
         const Vec3 f = forward.Normalized();
         const Vec3 cross = Cross(f, up.Normalized());
-        if (cross.LengthSquared() == 0.0f)
+        // Parallel unit vectors can leave a rounding residual in the cross product.
+        constexpr float epsilon = std::numeric_limits<float>::epsilon();
+        if (cross.LengthSquared() <= epsilon * epsilon)
             return Identity();
 
         const Vec3 r = cross.Normalized();

@@ -9,39 +9,58 @@ permissions:
   contents: read
 
 jobs:
-  build-desktop:
-    name: Build desktop
+  build-linux:
+    name: Build (Linux)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v6
 
-      - name: Install build dependencies
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install --yes libglew-dev libglfw3-dev
 
-      - name: Build project
-        run: make desktop
+      - run: make desktop
 
-  unit-tests:
-    name: Unit tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  build-macos:
+    name: Build (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 15
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v6
 
-      - name: Install test dependencies
+      - name: Install dependencies
+        run: brew install glew glfw
+
+      - run: make desktop
+
+  test-linux:
+    name: Test (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install --yes libglew-dev libglfw3-dev
 
-      - name: Build and run DVL tests
-        run: make test-dvl
+      - run: make test
 
-      - name: Build and run engine tests
-        run: make test-engine
+  test-macos:
+    name: Test (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install dependencies
+        run: brew install glew glfw
+
+      - run: make test
