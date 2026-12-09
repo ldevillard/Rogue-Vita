@@ -238,6 +238,9 @@ run: eboot.bin
 	ASSET_PATH="$(CURDIR)/asset" \
 	./script/deploy_vita.sh
 
+logs:
+	@python3 script/deploy_vita_usb.py --logs
+
 rrun:
 	@$(MAKE) clean
 	@$(MAKE) run VITA3K=0

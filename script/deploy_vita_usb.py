@@ -7,11 +7,12 @@ import os
 import re
 import struct
 import sys
+import time
 
 VID, PID = 0x054C, 0x069B
 HEADER = struct.Struct("<4sII")
 CHUNK = 16384
-HELLO, COMMAND, OPEN, WRITE, CLOSE, MKDIR = 0, 1, 2, 3, 4, 7
+HELLO, COMMAND, OPEN, WRITE, CLOSE, READ, MKDIR = 0, 1, 2, 3, 4, 5, 7
 
 
 # region USB connection
@@ -47,20 +48,10 @@ def connection():
 # endregion
 
 
-def deploy(title, eboot, assets):
-    # region Deployment files
-    if not re.fullmatch(r"[A-Z0-9]{9}", title) or not eboot.is_file():
-        raise ValueError(f"Invalid title or missing executable: {title}, {eboot}")
-    files = {Path("eboot.bin"): eboot}
-    for folder in ("shader", "cooked"):
-        paths = sorted(p for p in (assets / folder).rglob("*") if p.is_file())
-        if not paths:
-            raise OSError(f"No assets in {assets / folder}")
-        files.update((Path("asset") / p.relative_to(assets), p) for p in paths)
-    # endregion
-
+# region VitaCompanion protocol
+@contextmanager
+def session():
     with connection() as (write, read):
-        # region VitaCompanion protocol
         sequence = count(1)
 
         def request(op, payload=b""):
@@ -81,14 +72,32 @@ def deploy(title, eboot, assets):
                         raise OSError("Invalid VitaCompanion reply.")
                     needed += size
             status, = struct.unpack_from("<i", reply, HEADER.size)
+            if status & 0xffffffff == 0x80010002:
+                raise FileNotFoundError("File not found on Vita.")
             if status:
                 raise OSError(f"Vita USB operation {op} failed (0x{status & 0xffffffff:08x}).")
             return reply[HEADER.size + 4:]
-        # endregion
 
-        # region Upload and launch
         if request(HELLO) != b"vitacompanion-usb/1":
             raise OSError("Unsupported VitaCompanion version.")
+        yield request
+# endregion
+
+
+def deploy(title, eboot, assets):
+    # region Deployment files
+    if not re.fullmatch(r"[A-Z0-9]{9}", title) or not eboot.is_file():
+        raise ValueError(f"Invalid title or missing executable: {title}, {eboot}")
+    files = {Path("eboot.bin"): eboot}
+    for folder in ("shader", "cooked"):
+        paths = sorted(p for p in (assets / folder).rglob("*") if p.is_file())
+        if not paths:
+            raise OSError(f"No assets in {assets / folder}")
+        files.update((Path("asset") / p.relative_to(assets), p) for p in paths)
+    # endregion
+
+    # region Upload and launch
+    with session() as request:
         reply = request(COMMAND, f"quit {title}".encode()).strip()
         if reply not in (b"Quit.", b"Error: cannot quit the app. Is the TITLEID correct?"):
             raise OSError(reply.decode(errors="replace"))
@@ -108,8 +117,39 @@ def deploy(title, eboot, assets):
         # endregion
 
 
+# region Live game logs
+def follow_logs():
+    offset = 0
+    with session() as request:
+        while True:
+            try:
+                reply = request(READ, struct.pack("<Q", offset) + b"ux0:/data/dvl.log\0")
+            except FileNotFoundError:
+                offset = 0
+            else:
+                if len(reply) < 8:
+                    raise OSError("Invalid VitaCompanion file response.")
+                size, = struct.unpack_from("<Q", reply)
+                if size < offset:
+                    offset = 0
+                    continue
+                data = reply[8:]
+                if data:
+                    sys.stdout.buffer.write(data)
+                    sys.stdout.buffer.flush()
+                    offset += len(data)
+                    continue
+            time.sleep(0.05)
+# endregion
+
+
 if __name__ == "__main__":
     try:
-        deploy(sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]))
+        if sys.argv[1:] == ["--logs"]:
+            follow_logs()
+        else:
+            deploy(sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]))
+    except KeyboardInterrupt:
+        pass
     except (ImportError, OSError, ValueError) as error:
         sys.exit(f"[Vita USB] {error}")
