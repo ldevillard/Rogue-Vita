@@ -2,10 +2,13 @@
 
 set -e
 
-: "${VITA_IP:?Missing VITA_IP}"
 : "${TITLE_ID:?Missing TITLE_ID}"
 : "${EBOOT_PATH:?Missing EBOOT_PATH}"
 : "${ASSET_PATH:?Missing ASSET_PATH}"
+
+if [[ -z "${VITA_IP:-}" ]]; then
+    exec python3 "$(dirname "$0")/deploy_vita_usb.py" "$TITLE_ID" "$EBOOT_PATH" "$ASSET_PATH"
+fi
 
 upload_directory()
 {

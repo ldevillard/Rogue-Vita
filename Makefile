@@ -23,7 +23,6 @@ endif
 
 VITA3K_FS  := /mnt/c/Users/logan/AppData/Roaming/Vita3K/Vita3K
 VITA3K_EXE := /mnt/c/Users/logan/Documents/Vita-Emul/Vita3K.exe
-VITA_IP    := 192.168.1.42
 
 # ----- Terminal Colors -----
 

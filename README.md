@@ -41,7 +41,8 @@ Game assets are not included.
 
 VitaSDK, VitaGL, Make, Assimp, GLFW, GLEW, and a C++17 compiler are required.
 
-- Vita: `make run`
+- Vita (USB): `make run`
+- Vita (Wi-Fi): `make run VITA_IP=<console-ip>`
 - Vita emulator: `make emul`
 - Desktop (Linux/macOS): `make desktop`
 - Asset cooking: `make cook`
