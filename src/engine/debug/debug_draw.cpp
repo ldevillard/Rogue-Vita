@@ -9,6 +9,7 @@ const Mesh* DebugDraw::_lineMesh = {};
 const Mesh* DebugDraw::_wireCubeMesh = {};
 const Mesh* DebugDraw::_wireSphereMesh = {};
 const Mesh* DebugDraw::_circleMesh = {};
+const Mesh* DebugDraw::_squareMesh = {};
 
 Material DebugDraw::_material = {};
 
@@ -20,6 +21,7 @@ void DebugDraw::Initialize(AssetRegistry& assetRegistry, Renderer* renderer)
     _wireCubeMesh = assetRegistry.GetMesh(assetRegistry.GetWireCubeMeshHandle());
     _wireSphereMesh = assetRegistry.GetMesh(assetRegistry.GetWireSphereMeshHandle());
     _circleMesh = assetRegistry.GetMesh(assetRegistry.GetCircleMeshHandle());
+    _squareMesh = assetRegistry.GetMesh(assetRegistry.GetSquareMeshHandle());
 
     _material = assetRegistry.GetDebugMaterialInstance();
 }
@@ -100,4 +102,22 @@ void DebugDraw::DrawCircle(const dvl::Vec3& position, float radius, const dvl::V
     _material.color = color;
 
     _renderer->Draw(*_circleMesh, _material, mat);
+}
+
+void DebugDraw::DrawSquare(const dvl::Vec3& position, const dvl::Vec3& size, const dvl::Vec4& color, const dvl::Mat4& parentTransform)
+{
+    if (GizmosEnabled == false)
+        return;
+
+    if (_renderer == nullptr)
+    {
+        dvl::Log(dvl::LogLevel::Error, "DebugDraw is not initialized, draw call canceled!");
+        return;
+    }
+
+    const dvl::Mat4 mat = parentTransform * dvl::Mat4::Translation(position) * dvl::Mat4::Scale(size);
+    
+    _material.color = color;
+
+    _renderer->Draw(*_squareMesh, _material, mat);
 }

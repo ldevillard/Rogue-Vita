@@ -13,6 +13,7 @@
 
 #include "engine/render/primitive/cube_mesh_data.h"
 #include "engine/render/primitive/sphere_mesh_data.h"
+#include "engine/render/primitive/square_mesh_data.h"
 #include "engine/render/primitive/line_mesh_data.h"
 #include "engine/render/primitive/wire_cube_mesh_data.h"
 #include "engine/render/primitive/wire_sphere_mesh_data.h"
@@ -26,6 +27,7 @@ void AssetRegistry::Initialize(Renderer& renderer)
     _wireCubeMeshHandle = loadPrimitive<WireCubeMeshData>(renderer);
     _wireSphereMeshHandle = loadPrimitive<WireSphereMeshData>(renderer);
     _circleMeshHandle = loadPrimitive<CircleMeshData>(renderer);
+    _squareMeshHandle = loadPrimitive<SquareMeshData>(renderer);
 
     loadDefaultTexture(renderer);
     loadMaterials(renderer);
@@ -503,6 +505,12 @@ MeshHandle AssetRegistry::GetCircleMeshHandle() const
 {
     return _circleMeshHandle;
 }
+
+MeshHandle AssetRegistry::GetSquareMeshHandle() const
+{
+    return _squareMeshHandle;
+}
+
 
 const Material AssetRegistry::GetSolidMaterialInstance() const
 {

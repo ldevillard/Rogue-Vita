@@ -4,6 +4,7 @@
 #include "engine/component/behavior.h"
 #include "engine/component/camera.h"
 #include "engine/component/collider/box_collider.h"
+#include "engine/component/collider/box_collider_2D.h"
 #include "engine/component/collider/circle_collider.h"
 #include "engine/component/directional_light.h"
 #include "engine/component/mesh_renderer.h"
@@ -210,6 +211,7 @@ int main()
     wallRightPillar.localTransform.scale = dvl::Vec3(1.4f, 1.4f, 1.4f);
 
     wallEntity->AddComponent<BoxCollider>(dvl::Vec3(0.0f, 0.7f, 0.0f), dvl::Vec3(4.0f, 1.4f, 0.6f));
+    wallEntity->AddComponent<BoxCollider2D>(dvl::Vec2(0.0f, 0.0f), dvl::Vec2(4.0f, 0.6f));
 
     Entity* lightEntity = world.CreateEntity();
     DirectionalLight& light = lightEntity->AddComponent<DirectionalLight>();
@@ -315,8 +317,21 @@ int main()
 
             for (CircleCollider* circleCollider : world.GetComponents<CircleCollider>())
             {
-                const Transform& transform = circleCollider->GetTransform();
-                DebugDraw::DrawCircle(dvl::Vec3::Zero(), circleCollider->circle.radius, dvl::Vec4(0.0f, 1.0f, 0.0f, 1.0f), transform.GetMatrix());
+                Transform transform = circleCollider->GetTransform();
+                transform.position.y = 0.5f;
+
+                DebugDraw::DrawCircle(dvl::Vec3::Zero(), circleCollider->circle.radius, dvl::Vec4(1.0f, 1.0f, 0.0f, 1.0f), transform.GetMatrix());
+            }
+
+            for (BoxCollider2D* boxCollider2D : world.GetComponents<BoxCollider2D>())
+            {
+                Transform transform = boxCollider2D->GetTransform();
+                transform.position.y = 0.5f;
+
+                dvl::Vec3 center = {boxCollider2D->box2D.center.x, 0.0f, boxCollider2D->box2D.center.y};
+                dvl::Vec3 size = {boxCollider2D->box2D.size.x, 0.0f, boxCollider2D->box2D.size.y};
+
+                DebugDraw::DrawSquare(center, size, dvl::Vec4(1.0f, 1.0f, 0.0f, 1.0f), transform.GetMatrix());
             }
         }
 

@@ -17,6 +17,7 @@ public:
     static void DrawWireCube(const dvl::Vec3& position, const dvl::Vec3& size, const dvl::Vec4& color, const dvl::Mat4& parentTransform = dvl::Mat4::Identity());
     static void DrawWireSphere(const dvl::Vec3& position, float radius, const dvl::Vec4& color, const dvl::Mat4& parentTransform = dvl::Mat4::Identity());
     static void DrawCircle(const dvl::Vec3& position, float radius, const dvl::Vec4& color, const dvl::Mat4& parentTransform = dvl::Mat4::Identity());
+    static void DrawSquare(const dvl::Vec3& position, const dvl::Vec3& size, const dvl::Vec4& color, const dvl::Mat4& parentTransform = dvl::Mat4::Identity());
 
     static constexpr bool GizmosEnabled = true;
 
@@ -27,6 +28,7 @@ private:
     static const Mesh* _wireCubeMesh;
     static const Mesh* _wireSphereMesh;
     static const Mesh* _circleMesh;
+    static const Mesh* _squareMesh;
 
     static Material _material;
 };

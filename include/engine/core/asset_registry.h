@@ -44,6 +44,7 @@ public:
     MeshHandle GetWireCubeMeshHandle() const;
     MeshHandle GetWireSphereMeshHandle() const;
     MeshHandle GetCircleMeshHandle() const;
+    MeshHandle GetSquareMeshHandle() const;
 
     // Materials
     const Material GetSolidMaterialInstance() const;
@@ -88,6 +89,7 @@ private:
     MeshHandle _wireCubeMeshHandle;
     MeshHandle _wireSphereMeshHandle;
     MeshHandle _circleMeshHandle;
+    MeshHandle _squareMeshHandle;
 
     // Materials
     MaterialHandle _solidMaterialHandle;
