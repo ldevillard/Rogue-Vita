@@ -2,7 +2,7 @@
 
 #include <dvl/geometry/geometry.h>
 
-#include "engine/component/collider.h"
+#include "engine/component/collider/collider.h"
 
 class BoxCollider : public Collider
 {

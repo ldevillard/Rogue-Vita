@@ -1,4 +1,4 @@
-#include "engine/component/collider.h"
+#include "engine/component/collider/collider.h"
 
 #include "engine/component/component.h"
 

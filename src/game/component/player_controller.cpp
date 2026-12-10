@@ -7,7 +7,7 @@
 #include <dvl/tween/tweener.h>
 
 #include "engine/component/camera.h"
-#include "engine/component/collider.h"
+#include "engine/component/collider/collider.h"
 #include "engine/core/entity.h"
 #include "engine/debug/debug_draw.h"
 #include "engine/physics/physics.h"

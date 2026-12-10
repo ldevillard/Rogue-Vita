@@ -2,8 +2,9 @@
 
 #include "engine/component/animator.h"
 #include "engine/component/behavior.h"
-#include "engine/component/box_collider.h"
 #include "engine/component/camera.h"
+#include "engine/component/collider/box_collider.h"
+#include "engine/component/collider/circle_collider.h"
 #include "engine/component/directional_light.h"
 #include "engine/component/mesh_renderer.h"
 #include "engine/component/point_light.h"
@@ -90,6 +91,7 @@ int main()
     };
     playerEntity->AddComponent<PlayerController>(cameraEntity->ToRef(), playerAnimator.ToRef<Animator>(), playerAnimations, bulletPrefab->ToRef());
     playerEntity->AddComponent<BoxCollider>(dvl::Vec3::Zero(), dvl::Vec3(0.5f, 0.8f, 0.5f));
+    playerEntity->AddComponent<CircleCollider>();
     PointLight& playerPointLight = playerEntity->AddComponent<PointLight>();
     playerPointLight.intensity = 0.3f;
     playerPointLight.radius = 1.0f;
@@ -309,6 +311,12 @@ int main()
             {
                 const Transform& transform = boxCollider->GetTransform();
                 DebugDraw::DrawWireCube(boxCollider->box.center, boxCollider->box.size, dvl::Vec4(0.0f, 1.0f, 0.0f, 1.0f), transform.GetMatrix());
+            }
+
+            for (CircleCollider* circleCollider : world.GetComponents<CircleCollider>())
+            {
+                const Transform& transform = circleCollider->GetTransform();
+                DebugDraw::DrawCircle(dvl::Vec3::Zero(), circleCollider->circle.radius, dvl::Vec4(0.0f, 1.0f, 0.0f, 1.0f), transform.GetMatrix());
             }
         }
 

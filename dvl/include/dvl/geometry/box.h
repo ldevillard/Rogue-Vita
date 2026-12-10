@@ -16,4 +16,10 @@ namespace dvl
         Vec3 halfExtents;
         Quat rotation;
     };
+
+    struct Box2D
+    {
+        Vec2 center;
+        Vec2 size;
+    };
 }

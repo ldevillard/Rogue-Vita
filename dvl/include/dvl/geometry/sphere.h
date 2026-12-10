@@ -9,4 +9,9 @@ namespace dvl
         Vec3 center;
         float radius;
     };
+
+    struct Circle
+    {
+        float radius;
+    };
 }

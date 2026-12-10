@@ -4,8 +4,8 @@
 #include <dvl/log/log.h>
 #include <dvl/physics/physics.h>
 
-#include "engine/component/collider.h"
-#include "engine/component/box_collider.h"
+#include "engine/component/collider/collider.h"
+#include "engine/component/collider/box_collider.h"
 
 #include "engine/core/transform.h"
 #include "engine/core/world.h"
