@@ -12,6 +12,7 @@ namespace dvl
 
     struct Circle
     {
+        Vec2 center;
         float radius;
     };
 }

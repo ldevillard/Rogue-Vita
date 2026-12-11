@@ -88,4 +88,24 @@ namespace dvl
 
         return true;
     }
+
+    bool Intersects(const Circle &circleA, const Circle &circleB, float& outPenetration, Vec2& outNormal)
+    {
+        Vec2 delta = circleB.center - circleA.center;
+
+        float radius = circleA.radius + circleB.radius;
+
+        if (delta.LengthSquared() < radius * radius)
+        {
+            float distance = delta.Length();
+
+            outNormal = distance > 0 ? delta / distance : Vec2(1.0f, 0.0f);
+            outPenetration = radius - distance;
+
+            return true;
+        }
+
+        return false;
+    }
+
 }

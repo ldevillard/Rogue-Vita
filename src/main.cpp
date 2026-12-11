@@ -19,6 +19,7 @@
 #include "engine/render/material.h"
 #include "engine/render/renderer.h"
 #include "engine/system/animation_system.h"
+#include "engine/system/collision_system.h"
 
 #include "game/component/enemy.h"
 #include "game/component/health.h"
@@ -35,6 +36,8 @@ int main()
     constexpr int ScreenWidth = 960;
     constexpr int ScreenHeight = 544;
 
+    constexpr float FixedDeltaTime = 1.0f / 60.0f;
+
     AssetRegistry assetRegistry = {};
     Renderer renderer = Renderer(ScreenWidth, ScreenHeight, assetRegistry);
 
@@ -46,6 +49,7 @@ int main()
 
     World world = {};
     AnimationSystem animationSystem = {};
+    CollisionSystem collisionSystem = {};
 
     Physics::Initialize(&world);
 
@@ -93,7 +97,7 @@ int main()
     };
     playerEntity->AddComponent<PlayerController>(cameraEntity->ToRef(), playerAnimator.ToRef<Animator>(), playerAnimations, bulletPrefab->ToRef());
     playerEntity->AddComponent<BoxCollider>(dvl::Vec3::Zero(), dvl::Vec3(0.5f, 0.8f, 0.5f));
-    playerEntity->AddComponent<CircleCollider>(0.25f);
+    playerEntity->AddComponent<CircleCollider>(dvl::Vec2::Zero(), 0.25f);
     PointLight& playerPointLight = playerEntity->AddComponent<PointLight>();
     playerPointLight.intensity = 0.3f;
     playerPointLight.radius = 1.0f;
@@ -105,7 +109,7 @@ int main()
     practiceDummyEntity->transform.position = dvl::Vec3(0.0f, 0.5f, 0.0f);
     practiceDummyEntity->transform.scale = dvl::Vec3::One();
     practiceDummyEntity->AddComponent<BoxCollider>(dvl::Vec3(0.0f, 0.25f, 0.0f), dvl::Vec3(0.3f, 0.6f, 0.3f));
-    practiceDummyEntity->AddComponent<CircleCollider>(0.25f);
+    practiceDummyEntity->AddComponent<CircleCollider>(dvl::Vec2::Zero(), 0.25f);
 
     dvl::Vec3 practiceDummyCameraDirection = cameraEntity->transform.position - practiceDummyEntity->transform.position;
     practiceDummyCameraDirection.y = 0.0f;
@@ -232,35 +236,37 @@ int main()
     pointLightFlicker.duration = 1.0f;
     pointLightFlicker.factor = 1.02f;
 
+    float accumulator = 0;
+
     while (renderer.ShouldClose() == false)
     {
         dvl::Time::Update();
         dvl::Input::Update();
 
         const float deltaTime = dvl::Time::GetDeltaTime();
-
+        
         dvl::Tweener::Update(deltaTime);
         world.StartPendingComponents();
-
+        
         renderer.BeginFrame(dvl::Vec4(0.32f, 0.45f, 0.65f, 1.0f));
         renderer.BeginScene(mainCamera);
-
+        
         // Gameplay logic
         {
             for (Behavior* behavior : world.GetComponents<Behavior>())
             {
                 behavior->Update(deltaTime);
             }
-
+            
             world.FlushDestroyedEntities();
-
+            
             // Initialize components instantiated during gameplay before rendering
             world.StartPendingComponents();
             mainCamera.UpdateViewMatrix();
         }
         
         animationSystem.Update(world, assetRegistry, deltaTime);
-
+        
         // Lighting submission logic
         {
             for (DirectionalLight* directionalLight : world.GetComponents<DirectionalLight>())
@@ -273,7 +279,16 @@ int main()
                 renderer.SubmitLight(*pointLight);
             }
         }
-
+        
+        // Fixed delta time logic
+        accumulator += deltaTime;
+        while (accumulator >= FixedDeltaTime)
+        {
+            collisionSystem.Update(world.GetComponents<Collider2D>());
+            
+            accumulator -= FixedDeltaTime;
+        }
+        
         // Render logic
         {
             for (const MeshRenderer* meshRenderer : world.GetComponents<MeshRenderer>())

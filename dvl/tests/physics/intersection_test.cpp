@@ -140,3 +140,48 @@ DVL_TEST(RayObbUsesRotationAndTranslation)
     DVL_EXPECT_NEAR(normal.z, 0.0f, 0.0001f);
     return true;
 }
+
+DVL_TEST(CircleCircleReturnsPenetrationAndNormalForOverlap)
+{
+    const dvl::Circle circleA{{1.0f, 2.0f}, 3.0f};
+    const dvl::Circle circleB{{4.0f, 6.0f}, 4.0f};
+    float penetration = 0.0f;
+    dvl::Vec2 normal;
+
+    DVL_EXPECT_TRUE(dvl::Intersects(circleA, circleB, penetration, normal));
+    DVL_EXPECT_NEAR(penetration, 2.0f, 0.0001f);
+    DVL_EXPECT_NEAR(normal.x, 0.6f, 0.0001f);
+    DVL_EXPECT_NEAR(normal.y, 0.8f, 0.0001f);
+
+    return true;
+}
+
+DVL_TEST(CircleCircleUsesFallbackNormalForConcentricCircles)
+{
+    const dvl::Circle circleA{{2.0f, -3.0f}, 2.0f};
+    const dvl::Circle circleB{{2.0f, -3.0f}, 3.0f};
+    float penetration = 0.0f;
+    dvl::Vec2 normal;
+
+    DVL_EXPECT_TRUE(dvl::Intersects(circleA, circleB, penetration, normal));
+    DVL_EXPECT_NEAR(penetration, 5.0f, 0.0001f);
+    DVL_EXPECT_NEAR(normal.x, 1.0f, 0.0001f);
+    DVL_EXPECT_NEAR(normal.y, 0.0f, 0.0001f);
+
+    return true;
+}
+
+DVL_TEST(CircleCircleReturnsFalseWhenSeparated)
+{
+    const dvl::Circle circleA{{0.0f, 0.0f}, 1.0f};
+    const dvl::Circle circleB{{3.0f, 0.0f}, 1.0f};
+    float penetration = 42.0f;
+    dvl::Vec2 normal{7.0f, 8.0f};
+
+    DVL_EXPECT_FALSE(dvl::Intersects(circleA, circleB, penetration, normal));
+    DVL_EXPECT_NEAR(penetration, 42.0f, 0.0001f);
+    DVL_EXPECT_NEAR(normal.x, 7.0f, 0.0001f);
+    DVL_EXPECT_NEAR(normal.y, 8.0f, 0.0001f);
+
+    return true;
+}

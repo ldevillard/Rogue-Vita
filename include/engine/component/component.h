@@ -31,6 +31,7 @@ public:
     std::tuple<> Fields() const;
     
     const Entity* GetEntity() const;
+    Transform& GetTransform();
     const Transform& GetTransform() const;
     World& GetWorld() const;
 

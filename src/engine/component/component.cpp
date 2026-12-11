@@ -41,6 +41,11 @@ const Entity* Component::GetEntity() const
     return &entity;
 }
 
+Transform& Component::GetTransform()
+{
+    return entity.transform;
+}
+
 const Transform& Component::GetTransform() const
 {
     return entity.transform;
