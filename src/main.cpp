@@ -14,6 +14,7 @@
 #include "engine/core/entity.h"
 #include "engine/core/world.h"
 #include "engine/debug/debug_draw.h"
+#include "engine/debug/collider_debug_draw.h"
 #include "engine/physics/physics.h"
 #include "engine/render/material.h"
 #include "engine/render/renderer.h"
@@ -309,31 +310,8 @@ int main()
             DebugDraw::DrawLine(worldOrigin, worldOrigin + dvl::Vec3(1.0f, 0.0f, 0.0f) * worldAxisLength, dvl::Vec4(1.0f, 0.0f, 0.0f, 1.0f));
             DebugDraw::DrawLine(worldOrigin, worldOrigin + dvl::Vec3(0.0f, 1.0f, 0.0f) * worldAxisLength, dvl::Vec4(0.0f, 1.0f, 0.0f, 1.0f));
             DebugDraw::DrawLine(worldOrigin, worldOrigin + dvl::Vec3(0.0f, 0.0f, 1.0f) * worldAxisLength, dvl::Vec4(0.0f, 0.0f, 1.0f, 1.0f));
-            
-            for (BoxCollider* boxCollider : world.GetComponents<BoxCollider>())
-            {
-                const Transform& transform = boxCollider->GetTransform();
-                DebugDraw::DrawWireCube(boxCollider->box.center, boxCollider->box.size, dvl::Vec4(0.0f, 1.0f, 0.0f, 1.0f), transform.GetMatrix());
-            }
 
-            for (CircleCollider* circleCollider : world.GetComponents<CircleCollider>())
-            {
-                Transform transform = circleCollider->GetTransform();
-                transform.position.y = 0.5f;
-
-                DebugDraw::DrawCircle(dvl::Vec3::Zero(), circleCollider->circle.radius, dvl::Vec4(1.0f, 1.0f, 0.0f, 1.0f), transform.GetMatrix());
-            }
-
-            for (BoxCollider2D* boxCollider2D : world.GetComponents<BoxCollider2D>())
-            {
-                Transform transform = boxCollider2D->GetTransform();
-                transform.position.y = 0.5f;
-
-                dvl::Vec3 center = {boxCollider2D->box2D.center.x, 0.0f, boxCollider2D->box2D.center.y};
-                dvl::Vec3 size = {boxCollider2D->box2D.size.x, 0.0f, boxCollider2D->box2D.size.y};
-
-                DebugDraw::DrawSquare(center, size, dvl::Vec4(1.0f, 1.0f, 0.0f, 1.0f), transform.GetMatrix());
-            }
+            ColliderDebugDraw::Draw(world.GetComponents<Collider>());
         }
 
         renderer.EndFrame();

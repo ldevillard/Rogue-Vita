@@ -42,6 +42,19 @@ public:
 
     virtual const std::vector<std::type_index>& GetTypes() const = 0;
 
+    template<typename T>
+    bool Is() const
+    {
+        const std::vector<std::type_index>& types = GetTypes();
+        return std::find(types.begin(), types.end(), typeid(T)) != types.end();
+    }
+
+    template<typename T>
+    T* As()
+    {
+        return Is<T>() ? static_cast<T*>(this) : nullptr;
+    }
+
     unsigned int id = 0;
 
 protected:

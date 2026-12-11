@@ -1,8 +1,8 @@
 #include "unit_test.h"
 
-#include "engine/component/box_collider.h"
 #include "engine/component/camera.h"
-#include "engine/component/collider.h"
+#include "engine/component/collider/box_collider.h"
+#include "engine/component/collider/collider.h"
 #include "engine/component/component.h"
 #include "engine/component/directional_light.h"
 #include "engine/component/mesh_renderer.h"
