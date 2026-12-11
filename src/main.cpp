@@ -92,7 +92,7 @@ int main()
     };
     playerEntity->AddComponent<PlayerController>(cameraEntity->ToRef(), playerAnimator.ToRef<Animator>(), playerAnimations, bulletPrefab->ToRef());
     playerEntity->AddComponent<BoxCollider>(dvl::Vec3::Zero(), dvl::Vec3(0.5f, 0.8f, 0.5f));
-    playerEntity->AddComponent<CircleCollider>();
+    playerEntity->AddComponent<CircleCollider>(0.25f);
     PointLight& playerPointLight = playerEntity->AddComponent<PointLight>();
     playerPointLight.intensity = 0.3f;
     playerPointLight.radius = 1.0f;
@@ -104,6 +104,7 @@ int main()
     practiceDummyEntity->transform.position = dvl::Vec3(0.0f, 0.5f, 0.0f);
     practiceDummyEntity->transform.scale = dvl::Vec3::One();
     practiceDummyEntity->AddComponent<BoxCollider>(dvl::Vec3(0.0f, 0.25f, 0.0f), dvl::Vec3(0.3f, 0.6f, 0.3f));
+    practiceDummyEntity->AddComponent<CircleCollider>(0.25f);
 
     dvl::Vec3 practiceDummyCameraDirection = cameraEntity->transform.position - practiceDummyEntity->transform.position;
     practiceDummyCameraDirection.y = 0.0f;
