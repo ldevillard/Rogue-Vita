@@ -106,11 +106,20 @@ def deploy(title, eboot, assets):
         for parent in sorted({p for path in files for p in path.parents} - {Path(".")}):
             request(MKDIR, f"{root}/{parent.as_posix()}\0".encode())
         for path, source in files.items():
+            size = source.stat().st_size
+            print(f"[Vita USB] Uploading {path} ({size / 1024:.1f} KB)...", flush=True)
+        
             with source.open("rb") as stream:
                 request(OPEN, f"{root}/{path.as_posix()}\0".encode())
+        
+                uploaded = 0
                 while chunk := stream.read(CHUNK):
                     request(WRITE, chunk)
+                    uploaded += len(chunk)
+        
                 request(CLOSE)
+        
+            print(f"[Vita USB] Uploaded {path} ({uploaded / 1024:.1f} KB).", flush=True)
         if request(COMMAND, f"launch {title}".encode()).strip() != b"Launched.":
             raise OSError(f"Failed to launch {title}.")
         print(f"[Vita USB] Launched {title}.")
