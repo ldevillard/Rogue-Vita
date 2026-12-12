@@ -19,7 +19,9 @@ endif
 
 all: $(TARGET)
 
-$(TARGET): $(TEST_SOURCES) $(ENGINE_SOURCES) $(DVL_SOURCES) ../dvl/tests/unit_test.h Makefile
+HEADERS := $(shell find ../include ../dvl/include ../dvl/src -name '*.h')
+
+$(TARGET): $(HEADERS) $(TEST_SOURCES) $(ENGINE_SOURCES) $(DVL_SOURCES) ../dvl/tests/unit_test.h Makefile
 	$(CXX) $(CXXFLAGS) -I../include -I../dvl/include -I../dvl/tests $(TEST_SOURCES) $(ENGINE_SOURCES) $(DVL_SOURCES) $(LIBS) -o $(TARGET)
 
 run: $(TARGET)

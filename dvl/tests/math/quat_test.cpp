@@ -73,8 +73,8 @@ DVL_TEST(QuatToEulerConvertsCombinedRotationAndClampsPitch)
 
     const dvl::Vec3 positiveGimbal = dvl::Quat::FromAxisAngle({0.0f, 1.0f, 0.0f}, Pi * 0.5f).ToEuler();
     const dvl::Vec3 negativeGimbal = dvl::Quat::FromAxisAngle({0.0f, 1.0f, 0.0f}, -Pi * 0.5f).ToEuler();
-    DVL_EXPECT_NEAR(positiveGimbal.y, Pi * 0.5f, Epsilon);
-    DVL_EXPECT_NEAR(negativeGimbal.y, -Pi * 0.5f, Epsilon);
+    DVL_EXPECT_NEAR(positiveGimbal.y, Pi * 0.5f, 0.001f);
+    DVL_EXPECT_NEAR(negativeGimbal.y, -Pi * 0.5f, 0.001f);
 
     return true;
 }

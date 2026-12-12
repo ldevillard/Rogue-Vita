@@ -1,0 +1,14 @@
+{
+  "name": "rogue-vita-tests",
+  "displayName": "Rogue Vita Tests",
+  "description": "Run DVL and engine tests in the VS Code Test Explorer.",
+  "version": "0.3.0",
+  "publisher": "rogue-vita",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "activationEvents": [
+    "workspaceContains:dvl/tests/unit_test.h"
+  ],
+  "main": "./extension.js"
+}

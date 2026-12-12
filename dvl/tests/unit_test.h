@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <iostream>
+#include <string_view>
 #include <vector>
 
 namespace dvl
@@ -12,6 +13,8 @@ namespace dvl
     {
         const char* name;
         TestMethod method;
+        const char* file;
+        int line;
     };
 
     inline std::vector<UnitTest>& GetUnitTests()
@@ -22,26 +25,50 @@ namespace dvl
 
     struct UnitTestRegistrar
     {
-        UnitTestRegistrar(const char* name, TestMethod method)
+        UnitTestRegistrar(const char* name, TestMethod method, const char* file, int line)
         {
-            GetUnitTests().push_back({ name, method });
+            GetUnitTests().push_back({ name, method, file, line });
         }
     };
 
-    inline int RunUnitTests()
+    inline int RunUnitTests(int argc = 1, char** argv = nullptr)
     {
         const std::vector<UnitTest>& tests = GetUnitTests();
+        if (argc == 2 && std::string_view(argv[1]) == "--list")
+        {
+            for (const UnitTest& test : tests)
+            {
+                std::cout << test.name << '\t' << test.file << '\t' << test.line << '\n';
+            }
+            return 0;
+        }
+
+        const bool filtered = argc == 3 && std::string_view(argv[1]) == "--filter";
+        if (argc != 1 && !filtered)
+        {
+            std::cerr << "Usage: " << argv[0] << " [--list | --filter NAME]\n";
+            return 2;
+        }
+
         constexpr const char* cyan = "\033[1;36m";
         constexpr const char* green = "\033[1;32m";
         constexpr const char* red = "\033[1;31m";
         constexpr const char* reset = "\033[0m";
 
         std::size_t passed = 0;
+        std::size_t executed = 0;
 
-        std::cout << "Running " << tests.size() << " tests\n\n";
+        std::cout << "Running " << (filtered ? 1 : tests.size()) << " tests\n\n";
 
         for (const UnitTest& test : tests)
         {
+            if (filtered && std::string_view(test.name) != argv[2])
+            {
+                continue;
+            }
+            
+            executed++;
+
             std::cout << '[' << cyan << "RUN" << reset << "] " << test.name << '\n';
 
             if (test.method())
@@ -55,15 +82,21 @@ namespace dvl
             }
         }
 
-        std::cout << passed << "/" << tests.size() << " tests passed\n";
+        if (filtered && executed == 0)
+        {
+            std::cerr << "Unknown test: " << argv[2] << '\n';
+            return 2;
+        }
+        
+        std::cout << passed << "/" << executed << " tests passed\n";
 
-        return passed == tests.size() ? 0 : 1;
+        return passed == executed ? 0 : 1;
     }
 }
 
 #define DVL_TEST(name)                                              \
     static bool name();                                             \
-    static ::dvl::UnitTestRegistrar name##_registrar(#name, &name); \
+    static ::dvl::UnitTestRegistrar name##_registrar(#name, &name, __FILE__, __LINE__); \
     static bool name()
 
 #define DVL_EXPECT_TRUE(expression)                     \

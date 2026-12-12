@@ -9,7 +9,9 @@ DVL_SOURCES := ../src/math/mat.cpp ../src/math/math.cpp ../src/math/quat.cpp ../
 
 all: $(TARGET)
 
-$(TARGET): $(TEST_SOURCES) $(DVL_SOURCES) unit_test.h
+HEADERS := $(shell find ../include -name '*.h')
+
+$(TARGET): $(HEADERS) $(TEST_SOURCES) $(DVL_SOURCES) unit_test.h Makefile
 	$(CXX) $(CXXFLAGS) -I../include $(TEST_SOURCES) $(DVL_SOURCES) -o $(TARGET)
 
 run: $(TARGET)

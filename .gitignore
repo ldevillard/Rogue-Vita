@@ -16,4 +16,6 @@ param.sfo
 *.d
 rogue-vita-desktop
 dvl-test
+/dvl/tests/dvl-tests
+/tests/engine-tests
 /asset/cooked/
