@@ -93,8 +93,8 @@ int main()
         { /* TODO: Add take damage animation*/ },
         { /* TODO: die animation*/ }
     };
-    playerEntity->AddComponent<PlayerController>(cameraEntity->ToRef(), playerAnimator.ToRef<Animator>(), playerAnimations, bulletPrefab->ToRef());
-    playerEntity->AddComponent<BoxCollider>(dvl::Vec3::Zero(), dvl::Vec3(0.5f, 0.8f, 0.5f));
+    Collider& playerCollider = playerEntity->AddComponent<BoxCollider>(dvl::Vec3::Zero(), dvl::Vec3(0.5f, 0.8f, 0.5f));
+    playerEntity->AddComponent<PlayerController>(cameraEntity->ToRef(), playerAnimator.ToRef<Animator>(), playerCollider.ToRef<BoxCollider>(), playerAnimations, bulletPrefab->ToRef());
     playerEntity->AddComponent<CircleCollider>(dvl::Vec2::Zero(), 0.25f);
     PointLight& playerPointLight = playerEntity->AddComponent<PointLight>();
     playerPointLight.intensity = 0.3f;

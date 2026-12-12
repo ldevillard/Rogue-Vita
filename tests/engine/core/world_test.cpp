@@ -11,7 +11,7 @@
 
 namespace
 {
-    constexpr float Tolerance = 0.0001f;
+    constexpr float Epsilon = 0.0001f;
 }
 
 DVL_TEST(WorldCreatesEntitiesWithUniqueResolvableIds)
@@ -64,8 +64,8 @@ DVL_TEST(WorldStartsPendingComponents)
 
     world.StartPendingComponents();
 
-    DVL_EXPECT_NEAR(camera.GetProjectionMatrix()[0][0], 0.375f, Tolerance);
-    DVL_EXPECT_NEAR(camera.GetProjectionMatrix()[1][1], 0.5f, Tolerance);
+    DVL_EXPECT_NEAR(camera.GetProjectionMatrix()[0][0], 0.375f, Epsilon);
+    DVL_EXPECT_NEAR(camera.GetProjectionMatrix()[1][1], 0.5f, Epsilon);
 
     const dvl::Mat4 projection = camera.GetProjectionMatrix();
     world.StartPendingComponents();

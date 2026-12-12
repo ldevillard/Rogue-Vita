@@ -54,7 +54,7 @@ std::vector<Collider*> Physics::OverlapSphere(const dvl::Vec3& center, float rad
     return result;
 }
 
-bool Physics::Raycast(dvl::Vec3 origin, dvl::Vec3 direction, RaycastHit& outHit, float maxDistance)
+bool Physics::Raycast(dvl::Vec3 origin, dvl::Vec3 direction, RaycastHit& outHit, float maxDistance, Collider* ignoredCollider)
 {
     outHit = {};
 
@@ -79,6 +79,11 @@ bool Physics::Raycast(dvl::Vec3 origin, dvl::Vec3 direction, RaycastHit& outHit,
 
     for (Collider* collider : _world->GetComponents<Collider>())
     {
+        if (collider == ignoredCollider)
+        {
+            continue;
+        }
+
         const Transform& transform = collider->GetTransform();
 
         // TODO: Add other types of collider support

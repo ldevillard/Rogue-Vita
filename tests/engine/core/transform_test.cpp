@@ -4,7 +4,7 @@
 
 namespace
 {
-    constexpr float Tolerance = 0.0001f;
+    constexpr float Epsilon = 0.0001f;
 }
 
 DVL_TEST(TransformDefaultsToIdentity)
@@ -36,9 +36,9 @@ DVL_TEST(TransformPointAppliesScaleRotationAndTranslation)
 
     const dvl::Vec3 point = transform.TransformPoint(dvl::Vec3(1.0f, 2.0f, 3.0f));
 
-    DVL_EXPECT_NEAR(point.x, 4.0f, Tolerance);
-    DVL_EXPECT_NEAR(point.y, 22.0f, Tolerance);
-    DVL_EXPECT_NEAR(point.z, 42.0f, Tolerance);
+    DVL_EXPECT_NEAR(point.x, 4.0f, Epsilon);
+    DVL_EXPECT_NEAR(point.y, 22.0f, Epsilon);
+    DVL_EXPECT_NEAR(point.z, 42.0f, Epsilon);
 
     return true;
 }
@@ -52,13 +52,13 @@ DVL_TEST(TransformLookDirectionUpdatesLocalAxes)
     const dvl::Vec3 right = transform.GetRight();
     const dvl::Vec3 up = transform.GetUp();
 
-    DVL_EXPECT_NEAR(forward.x, 1.0f, Tolerance);
-    DVL_EXPECT_NEAR(forward.y, 0.0f, Tolerance);
-    DVL_EXPECT_NEAR(forward.z, 0.0f, Tolerance);
+    DVL_EXPECT_NEAR(forward.x, 1.0f, Epsilon);
+    DVL_EXPECT_NEAR(forward.y, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(forward.z, 0.0f, Epsilon);
 
-    DVL_EXPECT_NEAR(dvl::Dot(forward, right), 0.0f, Tolerance);
-    DVL_EXPECT_NEAR(dvl::Dot(forward, up), 0.0f, Tolerance);
-    DVL_EXPECT_NEAR(dvl::Dot(right, up), 0.0f, Tolerance);
+    DVL_EXPECT_NEAR(dvl::Dot(forward, right), 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(dvl::Dot(forward, up), 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(dvl::Dot(right, up), 0.0f, Epsilon);
 
     return true;
 }
@@ -70,15 +70,15 @@ DVL_TEST(TransformDefaultAxesUseNegativeZAsForward)
     const dvl::Vec3 right = transform.GetRight();
     const dvl::Vec3 up = transform.GetUp();
 
-    DVL_EXPECT_NEAR(forward.x, 0.0f, Tolerance);
-    DVL_EXPECT_NEAR(forward.y, 0.0f, Tolerance);
-    DVL_EXPECT_NEAR(forward.z, -1.0f, Tolerance);
-    DVL_EXPECT_NEAR(right.x, 1.0f, Tolerance);
-    DVL_EXPECT_NEAR(right.y, 0.0f, Tolerance);
-    DVL_EXPECT_NEAR(right.z, 0.0f, Tolerance);
-    DVL_EXPECT_NEAR(up.x, 0.0f, Tolerance);
-    DVL_EXPECT_NEAR(up.y, 1.0f, Tolerance);
-    DVL_EXPECT_NEAR(up.z, 0.0f, Tolerance);
+    DVL_EXPECT_NEAR(forward.x, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(forward.y, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(forward.z, -1.0f, Epsilon);
+    DVL_EXPECT_NEAR(right.x, 1.0f, Epsilon);
+    DVL_EXPECT_NEAR(right.y, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(right.z, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(up.x, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(up.y, 1.0f, Epsilon);
+    DVL_EXPECT_NEAR(up.z, 0.0f, Epsilon);
 
     return true;
 }
@@ -89,9 +89,9 @@ DVL_TEST(TransformDirectionsAreNormalizedDespiteScale)
     transform.rotation = dvl::Quat::FromAxisAngle(dvl::Vec3(0.0f, 1.0f, 0.0f), dvl::Pi / 3.0f);
     transform.scale = dvl::Vec3(2.0f, 3.0f, 4.0f);
 
-    DVL_EXPECT_NEAR(transform.GetForward().Length(), 1.0f, Tolerance);
-    DVL_EXPECT_NEAR(transform.GetRight().Length(), 1.0f, Tolerance);
-    DVL_EXPECT_NEAR(transform.GetUp().Length(), 1.0f, Tolerance);
+    DVL_EXPECT_NEAR(transform.GetForward().Length(), 1.0f, Epsilon);
+    DVL_EXPECT_NEAR(transform.GetRight().Length(), 1.0f, Epsilon);
+    DVL_EXPECT_NEAR(transform.GetUp().Length(), 1.0f, Epsilon);
 
     return true;
 }
@@ -103,9 +103,9 @@ DVL_TEST(TransformLookAtUsesTheTransformPosition)
     transform.LookAt(dvl::Vec3(4.0f, -2.0f, 2.0f));
 
     const dvl::Vec3 forward = transform.GetForward();
-    DVL_EXPECT_NEAR(forward.x, 0.0f, Tolerance);
-    DVL_EXPECT_NEAR(forward.y, 0.0f, Tolerance);
-    DVL_EXPECT_NEAR(forward.z, -1.0f, Tolerance);
+    DVL_EXPECT_NEAR(forward.x, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(forward.y, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(forward.z, -1.0f, Epsilon);
 
     return true;
 }

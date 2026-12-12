@@ -1,8 +1,9 @@
+
 {
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Rogue Vita Desktop",
+            "name": "Rogue Vita Desktop (Linux - GDB)",
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/rogue-vita-desktop",
@@ -32,6 +33,16 @@
                     "ignoreFailures": true
                 }
             ]
+        },
+        {
+            "name": "Rogue Vita Desktop (macOS - LLDB)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/rogue-vita-desktop",
+            "cwd": "${workspaceFolder}",
+            "MIMode": "lldb",
+            "stopAtEntry": false,
+            "externalConsole": false
         }
     ]
 }

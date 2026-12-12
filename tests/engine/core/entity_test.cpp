@@ -5,7 +5,7 @@
 
 namespace
 {
-    constexpr float Tolerance = 0.0001f;
+    constexpr float Epsilon = 0.0001f;
 }
 
 DVL_TEST(EntityStartsWithoutParentOrChildren)
@@ -144,10 +144,10 @@ DVL_TEST(EntityWorldMatrixCombinesTheCompleteParentChain)
     grandchild->SetParent(child);
 
     const dvl::Vec4 worldOrigin = grandchild->GetWorldMatrix() * dvl::Vec4(0.0f, 0.0f, 0.0f, 1.0f);
-    DVL_EXPECT_NEAR(worldOrigin.x, 7.0f, Tolerance);
-    DVL_EXPECT_NEAR(worldOrigin.y, 2.0f, Tolerance);
-    DVL_EXPECT_NEAR(worldOrigin.z, 0.0f, Tolerance);
-    DVL_EXPECT_NEAR(worldOrigin.w, 1.0f, Tolerance);
+    DVL_EXPECT_NEAR(worldOrigin.x, 7.0f, Epsilon);
+    DVL_EXPECT_NEAR(worldOrigin.y, 2.0f, Epsilon);
+    DVL_EXPECT_NEAR(worldOrigin.z, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(worldOrigin.w, 1.0f, Epsilon);
 
     return true;
 }

@@ -11,6 +11,7 @@
 #include "engine/core/entity.h"
 #include "engine/debug/debug_draw.h"
 #include "engine/physics/physics.h"
+#include "engine/physics/raycast_hit.h"
 
 #include "game/component/enemy.h"
 #include "game/component/projectile.h"
@@ -20,8 +21,8 @@ PlayerController::PlayerController(Entity& entity)
 {
 }
 
-PlayerController::PlayerController(Entity& entity, EntityRef camera, ComponentRef<Animator> animator, const CharacterAnimations& animations, EntityRef bulletPrefab)
-    : Behavior(entity), _camera(camera), _animator(animator), _bulletPrefab(bulletPrefab), _animations(animations)
+PlayerController::PlayerController(Entity& entity, EntityRef camera, ComponentRef<Animator> animator, ComponentRef<BoxCollider> collider, const CharacterAnimations& animations, EntityRef bulletPrefab)
+    : Behavior(entity), _camera(camera), _animator(animator), _collider(collider), _bulletPrefab(bulletPrefab), _animations(animations)
 {
 }
 
@@ -105,11 +106,29 @@ void PlayerController::Update(float deltaTime)
 void PlayerController::dash()
 {
     const dvl::Vec3 from = entity.transform.position;
+    const dvl::Vec3 direction = entity.transform.GetForward();
 
-    // TODO: Raycast in the dash direction and reduce the distance when an obstacle is hit
-    const dvl::Vec3 to = from + entity.transform.GetForward() * dashDistance;
+    dvl::Vec3 to = from + direction * dashDistance;
+    float duration = dashDuration;
 
-    dvl::Tween<dvl::Vec3>& tween = dvl::Tweener::Create(from, to, dashDuration, dvl::Easing::OutSine);
+    BoxCollider* collider = _collider.Get(GetWorld());
+
+    // Test and resolve if the dash will go through a wall
+    RaycastHit hit;
+    if (collider != nullptr && Physics::Raycast(from, direction, hit, dashDistance, collider))
+    {
+        // Dash distance resolve
+        const float halfExtent = collider->box.size.x * 0.5f;
+        to = hit.point - direction * halfExtent;
+
+        // Dash duration resolve
+        const float distance = (to - from).Length();
+        const float ratio = dashDistance > 0.0f ? dvl::Clamp(distance / dashDistance, 0.0f, 1.0f) : 0.0f;
+
+        duration *= ratio;
+    }
+
+    dvl::Tween<dvl::Vec3>& tween = dvl::Tweener::Create(from, to, duration, dvl::Easing::OutSine);
     _dashTween = &tween;
 
     tween.OnUpdate([this](const dvl::Vec3& position)

@@ -4,6 +4,7 @@
 
 #include "engine/component/animator.h"
 #include "engine/component/behavior.h"
+#include "engine/component/collider/box_collider.h"
 #include "engine/component/component_ref.h"
 #include "engine/core/entity_ref.h"
 
@@ -15,12 +16,12 @@ class PlayerController : public Behavior
 {
 public:
     PlayerController(Entity& entity);
-    PlayerController(Entity& entity, EntityRef camera, ComponentRef<Animator> animator, const CharacterAnimations& animations, EntityRef bulletPrefab);
+    PlayerController(Entity& entity, EntityRef camera, ComponentRef<Animator> animator, ComponentRef<BoxCollider> collider, const CharacterAnimations& animations, EntityRef bulletPrefab);
     ~PlayerController() override;
     
     COMPONENT_TYPES(PlayerController, Behavior, Component)
     COMPONENT_FIELDS(Behavior, moveSpeed, rotationSpeed, detectionRadius, minDistance, 
-                        dashDistance, dashDuration, animationTransitionDuration, _camera, _animator, _animations, _bulletPrefab)
+                        dashDistance, dashDuration, animationTransitionDuration, _camera, _animator, _collider, _animations, _bulletPrefab)
 
     void Start() override;
     void Update(float deltaTime) override;
@@ -42,8 +43,9 @@ private:
 
     EntityRef _camera;
     ComponentRef<Animator> _animator;
+    ComponentRef<BoxCollider> _collider;
     EntityRef _bulletPrefab;
-    
+
     CharacterAnimations _animations;
 
     bool _isAttacking = false;
