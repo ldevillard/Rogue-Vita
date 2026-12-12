@@ -36,8 +36,6 @@ int main()
     constexpr int ScreenWidth = 960;
     constexpr int ScreenHeight = 544;
 
-    constexpr float FixedDeltaTime = 1.0f / 60.0f;
-
     AssetRegistry assetRegistry = {};
     Renderer renderer = Renderer(ScreenWidth, ScreenHeight, assetRegistry);
 
@@ -236,8 +234,6 @@ int main()
     pointLightFlicker.duration = 1.0f;
     pointLightFlicker.factor = 1.02f;
 
-    float accumulator = 0;
-
     while (renderer.ShouldClose() == false)
     {
         dvl::Time::Update();
@@ -266,6 +262,7 @@ int main()
         }
         
         animationSystem.Update(world, assetRegistry, deltaTime);
+        collisionSystem.Update(world.GetComponents<Collider2D>());
         
         // Lighting submission logic
         {
@@ -278,15 +275,6 @@ int main()
             {
                 renderer.SubmitLight(*pointLight);
             }
-        }
-        
-        // Fixed delta time logic
-        accumulator += deltaTime;
-        while (accumulator >= FixedDeltaTime)
-        {
-            collisionSystem.Update(world.GetComponents<Collider2D>());
-            
-            accumulator -= FixedDeltaTime;
         }
         
         // Render logic

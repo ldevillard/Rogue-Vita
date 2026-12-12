@@ -13,6 +13,7 @@ public:
     dvl::Vec3 GetForward() const;
     dvl::Vec3 GetRight() const;
     dvl::Vec3 GetUp() const;
+    
     dvl::Mat4 GetMatrix() const;
 
     // Converts a local point to world space, applying scale, rotation and translation

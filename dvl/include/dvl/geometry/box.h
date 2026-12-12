@@ -22,4 +22,11 @@ namespace dvl
         Vec2 center;
         Vec2 size;
     };
+
+    struct Obb2D
+    {
+        Vec2 center;
+        Vec2 halfExtents;
+        float rotation;
+    };
 }

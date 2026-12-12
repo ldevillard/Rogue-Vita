@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "dvl/math/mat.h"
+#include "dvl/math/math.h"
 
 namespace dvl
 {
@@ -59,6 +60,35 @@ namespace dvl
                     w * rhs.y - x * rhs.z + y * rhs.w + z * rhs.x,
                     w * rhs.z + x * rhs.y - y * rhs.x + z * rhs.w,
                     w * rhs.w - x * rhs.x - y * rhs.y - z * rhs.z);
+    }
+
+    Vec3 Quat::ToEuler() const
+    {
+        Vec3 euler;
+
+        // Roll (X)
+        float sinr_cosp = 2.0f * (w * x + y * z);
+        float cosr_cosp = 1.0f - 2.0f * (x * x + y * y);
+        euler.x = std::atan2(sinr_cosp, cosr_cosp);
+
+        // Pitch (Y)
+        float sinp = 2.0f * (w * y - z * x);
+
+        if (std::abs(sinp) >= 1.0f)
+        {
+            euler.y = std::copysign(Pi * 0.5f, sinp);
+        }
+        else
+        {
+            euler.y = std::asin(sinp);
+        }
+
+        // Yaw (Z)
+        float siny_cosp = 2.0f * (w * z + x * y);
+        float cosy_cosp = 1.0f - 2.0f * (y * y + z * z);
+        euler.z = std::atan2(siny_cosp, cosy_cosp);
+
+        return euler;
     }
 
     Quat Quat::Identity()

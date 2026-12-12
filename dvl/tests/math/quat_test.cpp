@@ -32,6 +32,53 @@ DVL_TEST(QuatConstructorsAndIdentityInitializeComponents)
     return true;
 }
 
+DVL_TEST(QuatToEulerConvertsIdentityAndAxisRotations)
+{
+    const dvl::Vec3 identityEuler = dvl::Quat::Identity().ToEuler();
+    DVL_EXPECT_NEAR(identityEuler.x, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(identityEuler.y, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(identityEuler.z, 0.0f, Epsilon);
+
+    const float angle = Pi / 3.0f;
+    const dvl::Vec3 xEuler = dvl::Quat::FromAxisAngle({1.0f, 0.0f, 0.0f}, angle).ToEuler();
+    const dvl::Vec3 yEuler = dvl::Quat::FromAxisAngle({0.0f, 1.0f, 0.0f}, angle).ToEuler();
+    const dvl::Vec3 zEuler = dvl::Quat::FromAxisAngle({0.0f, 0.0f, 1.0f}, angle).ToEuler();
+
+    DVL_EXPECT_NEAR(xEuler.x, angle, Epsilon);
+    DVL_EXPECT_NEAR(xEuler.y, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(xEuler.z, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(yEuler.x, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(yEuler.y, angle, Epsilon);
+    DVL_EXPECT_NEAR(yEuler.z, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(zEuler.x, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(zEuler.y, 0.0f, Epsilon);
+    DVL_EXPECT_NEAR(zEuler.z, angle, Epsilon);
+
+    return true;
+}
+
+DVL_TEST(QuatToEulerConvertsCombinedRotationAndClampsPitch)
+{
+    const float roll = Pi / 6.0f;
+    const float pitch = Pi / 4.0f;
+    const float yaw = -Pi / 3.0f;
+    const dvl::Quat rotation =
+        dvl::Quat::FromAxisAngle({0.0f, 0.0f, 1.0f}, yaw) *
+        dvl::Quat::FromAxisAngle({0.0f, 1.0f, 0.0f}, pitch) *
+        dvl::Quat::FromAxisAngle({1.0f, 0.0f, 0.0f}, roll);
+    const dvl::Vec3 euler = rotation.ToEuler();
+    DVL_EXPECT_NEAR(euler.x, roll, Epsilon);
+    DVL_EXPECT_NEAR(euler.y, pitch, Epsilon);
+    DVL_EXPECT_NEAR(euler.z, yaw, Epsilon);
+
+    const dvl::Vec3 positiveGimbal = dvl::Quat::FromAxisAngle({0.0f, 1.0f, 0.0f}, Pi * 0.5f).ToEuler();
+    const dvl::Vec3 negativeGimbal = dvl::Quat::FromAxisAngle({0.0f, 1.0f, 0.0f}, -Pi * 0.5f).ToEuler();
+    DVL_EXPECT_NEAR(positiveGimbal.y, Pi * 0.5f, Epsilon);
+    DVL_EXPECT_NEAR(negativeGimbal.y, -Pi * 0.5f, Epsilon);
+
+    return true;
+}
+
 DVL_TEST(QuatLengthDotAndNormalizationAreCorrect)
 {
     const dvl::Quat value(1.0f, 2.0f, 2.0f, 0.0f);

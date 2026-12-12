@@ -1,6 +1,7 @@
 #include "dvl/physics/intersection.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace dvl
 {
@@ -108,4 +109,44 @@ namespace dvl
         return false;
     }
 
+    bool Intersects(const Circle& circle, const Obb2D& box, float& outPenetration, Vec2& outNormal)
+    {
+        const float cosTheta = std::cos(box.rotation);
+        const float sinTheta = std::sin(box.rotation);
+
+        const Vec2 worldDelta = circle.center - box.center;
+
+        // Transform the circle center into the box's local space (2D rotation matrix)
+        Vec2 localCircleCenter;
+        localCircleCenter.x = cosTheta * worldDelta.x + sinTheta * worldDelta.y;
+        localCircleCenter.y = -sinTheta * worldDelta.x + cosTheta * worldDelta.y;
+
+        // Find the closest point on the box to the circle center
+        Vec2 closestPoint;
+        closestPoint.x = Clamp(localCircleCenter.x, -box.halfExtents.x, box.halfExtents.x);
+        closestPoint.y = Clamp(localCircleCenter.y, -box.halfExtents.y, box.halfExtents.y);
+
+        // Calculate the vector from the closest point to the circle center
+        Vec2 delta = localCircleCenter - closestPoint;
+
+        float distanceSquared = delta.LengthSquared();
+        float radiusSquared = circle.radius * circle.radius;
+
+        if (distanceSquared < radiusSquared)
+        {
+            float distance = delta.Length();
+            outNormal = distance > 0 ? delta / distance : Vec2(1.0f, 0.0f);
+            outPenetration = circle.radius - distance;
+
+            // Rotate the normal back to world space
+            Vec2 worldNormal;
+            worldNormal.x = cosTheta * outNormal.x - sinTheta * outNormal.y;
+            worldNormal.y = sinTheta * outNormal.x + cosTheta * outNormal.y;
+            outNormal = worldNormal.Normalized();
+
+            return true;
+        }
+
+        return false;
+    }
 }

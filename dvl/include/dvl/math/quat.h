@@ -21,6 +21,8 @@ namespace dvl
 
         Quat operator*(const Quat& rhs) const;
 
+        Vec3 ToEuler() const;
+
         static Quat Identity();
 
         static Quat FromAxisAngle(const Vec3& axis, float angleRadians);
